@@ -3,9 +3,14 @@
   "version": "1.0.0",
   "description": "Offline software metrics workbench: maintainability index, technical debt, code entropy, complexity hotspots",
   "main": "src/index.js",
+  "bin": {
+    "metrics-scope": "src/cli.js"
+  },
   "scripts": {
     "test": "node tests/run.js",
-    "start": "node src/cli.js"
+    "start": "node src/cli.js serve",
+    "serve": "node src/cli.js serve --port 3000",
+    "ui": "npx serve ui -l 3000"
   },
   "keywords": [
     "metrics",
