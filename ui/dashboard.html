@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MetricsScope - Software Metrics Workbench</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,700;1,400;1,500;1,700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --bg-subtle: #12121a;
+      --fg: #e8e8f0;
+      --muted: #6b6b80;
+      --accent: #00d4aa;
+      --accent-dim: rgba(0, 212, 170, 0.15);
+      --card: #161620;
+      --border: #2a2a3a;
+      --error: #ff4757;
+      --warning: #ffa502;
+    }
+
+    * { box-sizing: border-font-family: 'Space Grotesk', sans-serif; }
+    body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--fg); min-height: 100vh; margin: 0; }
+    h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
+    
+    .bg-pattern { position: fixed; inset: 0; pointer-events: none; background-image: 
+      radial-gradient(circle at 20% 80%, rgba(0, 212, 170, 0.08) 0%, transparent 50%),
+      radial-gradient(circle at 80% 20%, rgba(0, 100, 200, 0.05) 0%, transparent 50%); z-index: -1; }
+    
+    .nav-gradient { background: linear-gradient(135deg, var(--bg), var(--bg-subtle)); border-bottom: 1px solid var(--border); }
+    
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; }
+    
+    .metric-readout { font-family: 'Space Grotesk', monospace; background: var(--bg-subtle); border-radius: 8px; padding: 1rem; border: 1px solid var(--border); }
+    
+    .badge { padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+    .badge-ok { background: rgba(0, 212, 170, 0.2); color: var(--accent); }
+    .badge-warning { background: rgba(255, 165, 2, 0.2); color: var(--warning); }
+    .badge-error { background: rgba(255, 71, 87, 0.2); color: var(--error); }
+    
+    .stagger-1 { animation: fadeInUp 0.6s ease 0.1s forwards; opacity: 0; }
+    .stagger-2 { animation: fadeInUp 0.6s ease 0.2s forwards; opacity: 0; }
+    .stagger-3 { animation: fadeInUp 0.6s ease 0.3s forwards; opacity: 0; }
+    .stagger-4 { animation: fadeInUp 0.6s ease 0.4s forwards; opacity: 0; }
+    
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    @media (prefers-reduced-motion: reduce) {
+      .stagger-1, .stagger-2, .stagger-3, .stagger-4 {
+        animation: none;
+        opacity: 1;
+      }
+    }
+  </style>
+</head>
+<body class="bg-pattern">
+  <nav class="nav-gradient">
+    <div class="max-w-7xl mx-auto flex items-center justify-between px-6 py-4">
+      <div>
+        <h1 class="text-3xl font-bold bg-gradient-to-r from-[var(--accent)] to-emerald-500 bg-clip-text text-transparent">
+          MetricsScope
+        </h1>
+        <p class="text-slate-400 text-sm">Software Metrics Workbench</p>
+      </div>
+      <div class="flex items-center gap-4">
+        <select class="text-sm bg-slate-700 hover:bg-slate-600 px-3 py-2 rounded" id="algorithmSelect">
+          <option value="halstead">Halstead</option>
+          <option value="cyclomatic">Cyclomatic Complexity</option>
+          <option value="maintainability">Maintainability Index</option>
+          <option value="entropy">Code Entropy</option>
+        </select>
+      </div>
+    </div>
+  </nav>
+
+  <main class="p-6 max-w-7xl mx-auto">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8 stagger-1">
+      <!-- Halstead Metrics Card -->
+      <div class="card stagger-2">
+        <h3 class="text-lg font-bold text-white mb-4">Halstead Metrics</h3>
+        <div class="metric-readout" id="halsteadResult">
+          <p>Enter source code to compute metrics</p>
+        </div>
+        <textarea class="w-full p-3 rounded text-sm text-slate-300 bg-slate-900 border border-slate-700 focus:outline-none focus:border-[var(--accent)] resize-y" 
+                  rows="3" placeholder="function foo() { return 1; }"
+                  oninput="computeHalstead(this.value)">function foo() { return 1; }</textarea>
+      </div>
+
+      <!-- Cyclomatic Complexity Card -->
+      <div class="card stagger-3">
+        <h3 class="text-lg font-bold text-white mb-3">Cyclomatic Complexity</h3>
+        <div class="metric-readout" id="complexityResult">
+          <p>Enter source code to compute complexity</p>
+        </div>
+        <textarea class="w-full p-3 rounded text-sm text-slate-300 bg-slate-900 border border-slate-700 focus:outline-none focus:border-[var(--accent)] resize-y"
+                  rows="3" placeholder="if (a > b) { while (x < y) { return 1; } }"
+                  oninput="computeComplexity(this.value)">if (a > b) { while (x < y) { return 1; } }</textarea>
+      </div>
+    </div>
+
+    <!-- Main metrics display -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8 stagger-4">
+      <!-- Maintainability Index -->
+      <div class="card">
+        <h3 class="text-lg font-bold text-white mb-3">Maintainability Index</h3>
+        <div class="metric-readout">
+          <div class="text-4xl font-bold" id="miValue">--</div>
+          <div class="text-slate-500 text-sm mt-1">Score: 0-100 (higher is better)</div>
+        </div>
+      </div>
+
+      <!-- Shannon Entropy -->
+      <div class="card">
+        <h3 class="text-lg font-bold text-white mb-3">Shannon Entropy</h3>
+        <div class="metric-readout">
+          <div class="text-4xl font-bold" id="entropyValue">--</div>
+          <div class="text-slate-500 text-sm mt-1">Bits</div>
+        </div>
+      </div>
+
+      <!-- Code Entropy -->
+      <div class="card">
+        <h3 class="text-lg font-bold text-white mb-3">Module Code Entropy</h3>
+        <div class="metric-readout">
+          <div class="text-4xl font-bold" id="codeEntropyValue">--</div>
+          <div class="text-slate-500 text-sm mt-1">Distribution</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quality Score -->
+    <div class="card lg:grid-col-span-2 stagger-2" style="grid-column: span 2;">
+      <h3 class="text-lg font-bold text-white mb-3">Overall Quality Score</h3>
+      <div class="metric-readout text-center">
+        <div class="text-5xl font-bold" id="qualityScore">--</div>
+        <div class="text-slate-500 text-sm mt-1">out of 100</div>
+      </div>
+      <div class="mt-4 h-4 w-full bg-slate-800 rounded-full overflow-hidden">
+        <div class="h-full rounded-full transition-width" style="width: 0%; background: linear-gradient(90deg, var(--accent), emerald-500);"></div>
+      </div>
+      <p class="text-slate-500 text-sm mt-2" id="qualityScoreText">Calculate metrics above</p>
+    </div>
+  </main>
+</body>
+</html>
+<script>
+function computeHalstead(code) {
+  const n1 = (code.match(/[(){}]/g) || []).length;
+  const n2 = (code.match(/[a-zA-Z_$][a-zA-Z0-9_$]*/g) || []).length;
+  const N1 = (code.match(/[(){}]/g) || []).length;
+  const N2 = (code.match(/[a-zA-Z_$][a-zA-Z0-9_$]*/g) || []).length;
+  
+  if (N1 === 0 || N2 === 0) {
+    document.getElementById('halsteadResult').innerHTML = '<p>No operators/operands found</p>';
+    return;
+  }
+  
+  const n = n1 + n2;
+  const N = N1 + N2;
+  const volume = N * Math.log2(n);
+  const difficulty = n1 / 2 * n2 / n;
+  const effort = difficulty * volume;
+  const estimatedBugs = Math.pow(2, 1/3) * Math.pow(effort, -1/3);
+  const time = effort / 18;
+  
+  const html = `
+    <p>Distinct operators+operands (n): <strong>${n}</strong></p>
+    <p>Total operators+operands (N): <strong>${N}</strong></p>
+    <p>Volume (V): <strong>${volume.toFixed(2)}</strong></p>
+    <p>Difficulty (D): <strong>${difficulty.toFixed(3)}</strong></p>
+    <p>Effort (E): <strong>${effort.toFixed(2)}</strong> person-minutes</p>
+    <p>Estimated bugs (B): <strong>${estimatedBugs.toFixed(3)}</strong></p>
+    <p>Development time (T): <strong>${time.toFixed(2)}</strong> minutes</p>
+  `;
+  document.getElementById('halsteadResult').innerHTML = html;
+}
+
+function computeComplexity(code) {
+  if (!code || code.trim().length === 0) {
+    document.getElementById('complexityResult').innerHTML = '<p>No code entered</p>';
+    return;
+  }
+  
+  const tokens = code.match(/[(){}]|[a-zA-Z_$][a-zA-Z0-9_$]*|[0-9]+/g) || [];
+  let complexity = 1;
+  const operators = ["if", "else", "for", "while", "switch", "case", "catch", "&&", "||", "!"];
+  
+  for (const token of tokens) {
+    if (operators.includes(token)) complexity += 1;
+  }
+  
+  const html = `
+    <p>Cyclomatic complexity: <strong>${complexity}</strong></p>
+    <p>Base = 1, +1 for each control structure keyword</p>
+  `;
+  document.getElementById('complexityResult').innerHTML = html;
+}
+
+// Auto-compute on load
+document.addEventListener('DOMContentLoaded', () => {
+  computeHalstead('function foo() { return 1; }');
+  computeComplexity('if (a > b) { while (x < y) { return 1; } }');
+});
+</script>
+</html>
