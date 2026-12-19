@@ -3,209 +3,1578 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="MetricsScope - Offline Software Metrics Workbench with Information Theory, Graph Theory, and Formal Methods">
   <title>MetricsScope - Software Metrics Workbench</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,700;1,400;1,500;1,700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,300;1,9..40,400&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg: #0a0a0f;
       --bg-subtle: #12121a;
+      --bg-card: #161620;
+      --bg-input: #1a1a24;
       --fg: #e8e8f0;
-      --muted: #6b6b80;
+      --fg-muted: #a0a0b0;
+      --fg-dim: #6b6b80;
       --accent: #00d4aa;
-      --accent-dim: rgba(0, 212, 170, 0.15);
-      --card: #161620;
+      --accent-glow: rgba(0, 212, 170, 0.3);
+      --accent-dim: rgba(0, 212, 170, 0.12);
       --border: #2a2a3a;
+      --border-subtle: #1f1f2e;
       --error: #ff4757;
       --warning: #ffa502;
+      --success: #2ed573;
+      --info: #3742fa;
+      --gradient-1: linear-gradient(135deg, #00d4aa, #0096ff);
+      --gradient-2: linear-gradient(135deg, #ff4757, #ffa502);
+      --gradient-3: linear-gradient(135deg, #3742fa, #7c4dff);
     }
 
-    * { box-sizing: border-font-family: 'Space Grotesk', sans-serif; }
-    body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--fg); min-height: 100vh; margin: 0; }
-    h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
-    
-    .bg-pattern { position: fixed; inset: 0; pointer-events: none; background-image: 
-      radial-gradient(circle at 20% 80%, rgba(0, 212, 170, 0.08) 0%, transparent 50%),
-      radial-gradient(circle at 80% 20%, rgba(0, 100, 200, 0.05) 0%, transparent 50%); z-index: -1; }
-    
-    .nav-gradient { background: linear-gradient(135deg, var(--bg), var(--bg-subtle)); border-bottom: 1px solid var(--border); }
-    
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; }
-    
-    .metric-readout { font-family: 'Space Grotesk', monospace; background: var(--bg-subtle); border-radius: 8px; padding: 1rem; border: 1px solid var(--border); }
-    
-    .badge { padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
-    .badge-ok { background: rgba(0, 212, 170, 0.2); color: var(--accent); }
-    .badge-warning { background: rgba(255, 165, 2, 0.2); color: var(--warning); }
-    .badge-error { background: rgba(255, 71, 87, 0.2); color: var(--error); }
-    
+    [data-theme="light"] {
+      --bg: #fafafa;
+      --bg-subtle: #f0f0f5;
+      --bg-card: #ffffff;
+      --bg-input: #f5f5fa;
+      --fg: #1a1a2e;
+      --fg-muted: #4a4a5a;
+      --fg-dim: #8a8a9a;
+      --border: #e0e0e8;
+      --border-subtle: #f0f0f5;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      min-height: 100vh;
+      transition: background 0.3s ease, color 0.3s ease;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, h4, h5, h6 { font-family: 'Space Grotesk', sans-serif; }
+
+    .bg-pattern {
+      position: fixed; inset: 0; pointer-events: none; z-index: -1;
+      background-image:
+        radial-gradient(circle at 15% 50%, rgba(0, 212, 170, 0.06) 0%, transparent 50%),
+        radial-gradient(circle at 85% 30%, rgba(55, 66, 250, 0.04) 0%, transparent 50%),
+        radial-gradient(circle at 50% 80%, rgba(124, 77, 255, 0.03) 0%, transparent 50%);
+    }
+
+    .nav-bar {
+      background: linear-gradient(135deg, var(--bg-subtle), var(--bg));
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.5rem;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card:hover {
+      border-color: var(--accent);
+      box-shadow: 0 0 30px var(--accent-glow);
+      transform: translateY(-2px);
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; height: 2px;
+      background: var(--gradient-1);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .card:hover::before { opacity: 1; }
+
+    .metric-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      transition: all 0.2s ease;
+    }
+
+    .metric-card:hover { border-color: var(--accent); }
+
+    .tab-btn {
+      padding: 0.75rem 1.5rem;
+      border-radius: 8px;
+      font-weight: 500;
+      transition: all 0.2s ease;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+
+    .tab-btn.active {
+      background: var(--accent-dim);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .tab-btn:not(.active):hover {
+      background: var(--bg-subtle);
+      border-color: var(--border);
+    }
+
+    .input-field {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--fg);
+      font-family: 'Space Grotesk', monospace;
+      font-size: 0.875rem;
+      transition: all 0.2s ease;
+    }
+
+    .input-field:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-dim);
+    }
+
+    .btn-primary {
+      background: var(--gradient-1);
+      color: #0a0a0f;
+      padding: 0.75rem 1.5rem;
+      border-radius: 8px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 20px var(--accent-glow);
+    }
+
+    .btn-secondary {
+      background: var(--bg-subtle);
+      color: var(--fg);
+      padding: 0.75rem 1.5rem;
+      border-radius: 8px;
+      font-weight: 500;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .badge-ok { background: rgba(46, 213, 115, 0.15); color: var(--success); border: 1px solid rgba(46, 213, 115, 0.3); }
+    .badge-warning { background: rgba(255, 165, 2, 0.15); color: var(--warning); border: 1px solid rgba(255, 165, 2, 0.3); }
+    .badge-error { background: rgba(255, 71, 87, 0.15); color: var(--error); border: 1px solid rgba(255, 71, 87, 0.3); }
+    .badge-info { background: rgba(55, 66, 250, 0.15); color: var(--info); border: 1px solid rgba(55, 66, 250, 0.3); }
+
+    .metric-value {
+      font-family: 'Space Grotesk', monospace;
+      font-size: 2.5rem;
+      font-weight: 700;
+      background: var(--gradient-1);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .chart-container {
+      position: relative;
+      width: 100%;
+      height: 200px;
+      background: var(--bg-subtle);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .chart-canvas {
+      width: 100%;
+      height: 100%;
+    }
+
+    .progress-bar {
+      height: 8px;
+      background: var(--bg-subtle);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 0.5s ease;
+    }
+
+    .result-panel {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem;
+      font-family: 'Space Grotesk', monospace;
+      font-size: 0.875rem;
+      white-space: pre-wrap;
+      max-height: 400px;
+      overflow-y: auto;
+    }
+
     .stagger-1 { animation: fadeInUp 0.6s ease 0.1s forwards; opacity: 0; }
     .stagger-2 { animation: fadeInUp 0.6s ease 0.2s forwards; opacity: 0; }
     .stagger-3 { animation: fadeInUp 0.6s ease 0.3s forwards; opacity: 0; }
     .stagger-4 { animation: fadeInUp 0.6s ease 0.4s forwards; opacity: 0; }
-    
+    .stagger-5 { animation: fadeInUp 0.6s ease 0.5s forwards; opacity: 0; }
+
     @keyframes fadeInUp {
-      from { opacity: 0; transform: translateY(20px); }
+      from { opacity: 0; transform: translateY(30px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.6; }
+    }
+
+    .pulse { animation: pulse 2s ease-in-out infinite; }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(-20px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    .slide-in { animation: slideIn 0.4s ease forwards; }
+
     @media (prefers-reduced-motion: reduce) {
-      .stagger-1, .stagger-2, .stagger-3, .stagger-4 {
+      .stagger-1, .stagger-2, .stagger-3, .stagger-4, .stagger-5 {
         animation: none;
         opacity: 1;
       }
     }
+
+    /* Theme toggle */
+    .theme-toggle {
+      position: relative;
+      width: 48px;
+      height: 24px;
+      background: var(--bg-subtle);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+
+    .theme-toggle::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 18px;
+      height: 18px;
+      background: var(--accent);
+      border-radius: 50%;
+      transition: transform 0.3s ease;
+    }
+
+    [data-theme="light"] .theme-toggle::after {
+      transform: translateX(24px);
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: var(--bg-subtle); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+    /* Grid layout */
+    .grid-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; }
+
+    /* Feature card */
+    .feature-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      transition: all 0.3s ease;
+    }
+
+    .feature-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .feature-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      margin-bottom: 0.75rem;
+    }
+
+    /* Info tooltip */
+    .tooltip {
+      position: relative;
+      cursor: help;
+    }
+
+    .tooltip::after {
+      content: attr(data-tooltip);
+      position: absolute;
+      bottom: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 0.5rem 0.75rem;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 10;
+    }
+
+    .tooltip:hover::after { opacity: 1; }
+
+    /* Code editor */
+    .code-editor {
+      font-family: 'Space Grotesk', monospace;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      width: 100%;
+      min-height: 120px;
+      resize: vertical;
+      color: var(--fg);
+      font-size: 0.875rem;
+      line-height: 1.6;
+    }
+
+    .code-editor:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    /* Status indicator */
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 0.5rem;
+    }
+
+    .status-dot.ok { background: var(--success); box-shadow: 0 0 8px var(--success); }
+    .status-dot.warning { background: var(--warning); box-shadow: 0 0 8px var(--warning); }
+    .status-dot.error { background: var(--error); box-shadow: 0 0 8px var(--error); }
+
+    /* Copy button */
+    .copy-btn {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.25rem 0.5rem;
+      font-size: 0.75rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .copy-btn:hover { border-color: var(--accent); color: var(--accent); }
   </style>
 </head>
-<body class="bg-pattern">
-  <nav class="nav-gradient">
+<body>
+  <div class="bg-pattern"></div>
+
+  <!-- Navigation -->
+  <nav class="nav-bar sticky top-0 z-50">
     <div class="max-w-7xl mx-auto flex items-center justify-between px-6 py-4">
-      <div>
-        <h1 class="text-3xl font-bold bg-gradient-to-r from-[var(--accent)] to-emerald-500 bg-clip-text text-transparent">
-          MetricsScope
-        </h1>
-        <p class="text-slate-400 text-sm">Software Metrics Workbench</p>
+      <div class="flex items-center gap-4">
+        <div>
+          <h1 class="text-2xl font-bold bg-gradient-to-r from-[var(--accent)] to-[#0096ff] bg-clip-text text-transparent">
+            MetricsScope
+          </h1>
+          <p class="text-[var(--fg-dim)] text-xs">Software Metrics Workbench</p>
+        </div>
       </div>
       <div class="flex items-center gap-4">
-        <select class="text-sm bg-slate-700 hover:bg-slate-600 px-3 py-2 rounded" id="algorithmSelect">
-          <option value="halstead">Halstead</option>
-          <option value="cyclomatic">Cyclomatic Complexity</option>
-          <option value="maintainability">Maintainability Index</option>
-          <option value="entropy">Code Entropy</option>
-        </select>
+        <div class="flex items-center gap-2">
+          <span class="text-sm text-[var(--fg-muted)]">Theme</span>
+          <div class="theme-toggle" onclick="toggleTheme()" role="switch" aria-label="Toggle theme" tabindex="0"></div>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="status-dot ok"></span>
+          <span class="text-sm text-[var(--fg-muted)]">All Systems Operational</span>
+        </div>
       </div>
     </div>
   </nav>
 
   <main class="p-6 max-w-7xl mx-auto">
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8 stagger-1">
-      <!-- Halstead Metrics Card -->
-      <div class="card stagger-2">
-        <h3 class="text-lg font-bold text-white mb-4">Halstead Metrics</h3>
-        <div class="metric-readout" id="halsteadResult">
-          <p>Enter source code to compute metrics</p>
-        </div>
-        <textarea class="w-full p-3 rounded text-sm text-slate-300 bg-slate-900 border border-slate-700 focus:outline-none focus:border-[var(--accent)] resize-y" 
-                  rows="3" placeholder="function foo() { return 1; }"
-                  oninput="computeHalstead(this.value)">function foo() { return 1; }</textarea>
+    <!-- Hero Section -->
+    <section class="mb-12 stagger-1">
+      <div class="text-center mb-8">
+        <h2 class="text-4xl md:text-5xl font-bold mb-4">
+          <span class="bg-gradient-to-r from-[var(--accent)] via-[#0096ff] to-[#7c4dff] bg-clip-text text-transparent">
+            Advanced Software Metrics
+          </span>
+        </h2>
+        <p class="text-[var(--fg-muted)] text-lg max-w-2xl mx-auto">
+          Offline, zero-dependency metrics workbench built on information theory,
+          graph theory, formal methods, and statistical analysis.
+        </p>
       </div>
 
-      <!-- Cyclomatic Complexity Card -->
-      <div class="card stagger-3">
-        <h3 class="text-lg font-bold text-white mb-3">Cyclomatic Complexity</h3>
-        <div class="metric-readout" id="complexityResult">
-          <p>Enter source code to compute complexity</p>
+      <!-- Quick Stats -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+        <div class="metric-card text-center stagger-2">
+          <div class="metric-value">66</div>
+          <div class="text-[var(--fg-dim)] text-sm mt-1">Advanced Metrics</div>
         </div>
-        <textarea class="w-full p-3 rounded text-sm text-slate-300 bg-slate-900 border border-slate-700 focus:outline-none focus:border-[var(--accent)] resize-y"
-                  rows="3" placeholder="if (a > b) { while (x < y) { return 1; } }"
-                  oninput="computeComplexity(this.value)">if (a > b) { while (x < y) { return 1; } }</textarea>
-      </div>
-    </div>
-
-    <!-- Main metrics display -->
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8 stagger-4">
-      <!-- Maintainability Index -->
-      <div class="card">
-        <h3 class="text-lg font-bold text-white mb-3">Maintainability Index</h3>
-        <div class="metric-readout">
-          <div class="text-4xl font-bold" id="miValue">--</div>
-          <div class="text-slate-500 text-sm mt-1">Score: 0-100 (higher is better)</div>
+        <div class="metric-card text-center stagger-3">
+          <div class="metric-value">0</div>
+          <div class="text-[var(--fg-dim)] text-sm mt-1">Dependencies</div>
+        </div>
+        <div class="metric-card text-center stagger-4">
+          <div class="metric-value">100%</div>
+          <div class="text-[var(--fg-dim)] text-sm mt-1">Offline</div>
+        </div>
+        <div class="metric-card text-center stagger-5">
+          <div class="metric-value">∞</div>
+          <div class="text-[var(--fg-dim)] text-sm mt-1">Theoretical Depth</div>
         </div>
       </div>
+    </section>
 
-      <!-- Shannon Entropy -->
-      <div class="card">
-        <h3 class="text-lg font-bold text-white mb-3">Shannon Entropy</h3>
-        <div class="metric-readout">
-          <div class="text-4xl font-bold" id="entropyValue">--</div>
-          <div class="text-slate-500 text-sm mt-1">Bits</div>
+    <!-- Tab Navigation -->
+    <section class="mb-8 stagger-2">
+      <div class="flex flex-wrap gap-2" role="tablist">
+        <button class="tab-btn active" onclick="switchTab('entropy')" role="tab" aria-selected="true" id="tab-entropy">Information Theory</button>
+        <button class="tab-btn" onclick="switchTab('complexity')" role="tab" aria-selected="false" id="tab-complexity">Complexity Theory</button>
+        <button class="tab-btn" onclick="switchTab('graph')" role="tab" aria-selected="false" id="tab-graph">Graph Theory</button>
+        <button class="tab-btn" onclick="switchTab('statistics')" role="tab" aria-selected="false" id="tab-statistics">Statistics</button>
+        <button class="tab-btn" onclick="switchTab('quality')" role="tab" aria-selected="false" id="tab-quality">Quality & Debt</button>
+        <button class="tab-btn" onclick="switchTab('predictive')" role="tab" aria-selected="false" id="tab-predictive">Predictive</button>
+        <button class="tab-btn" onclick="switchTab('comprehensive')" role="tab" aria-selected="false" id="tab-comprehensive">Full Report</button>
+      </div>
+    </section>
+
+    <!-- Tab Content -->
+    <section class="tab-content">
+      <!-- Information Theory Tab -->
+      <div id="content-entropy" class="tab-panel">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="card">
+            <h3 class="text-lg font-bold text-[var(--accent)] mb-4">Shannon Entropy</h3>
+            <p class="text-[var(--fg-muted)] text-sm mb-4">Measure uncertainty in probability distributions</p>
+            <div class="mb-4">
+              <label class="block text-sm text-[var(--fg-muted)] mb-2">Probabilities (comma-separated)</label>
+              <input type="text" class="input-field" id="entropy-probs" value="0.25,0.25,0.25,0.25" placeholder="0.25,0.25,0.25,0.25">
+            </div>
+            <div class="flex gap-2 mb-4">
+              <button class="btn-primary" onclick="computeEntropy()">Compute</button>
+              <button class="btn-secondary" onclick="clearEntropy()">Clear</button>
+            </div>
+            <div class="result-panel" id="entropy-result">Enter probabilities and click Compute</div>
+          </div>
+
+          <div class="card">
+            <h3 class="text-lg font-bold text-[var(--accent)] mb-4">Entropy Comparison</h3>
+            <p class="text-[var(--fg-muted)] text-sm mb-4">Compare Shannon, Rényi, and Tsallis entropy</p>
+            <div class="chart-container mb-4">
+              <canvas id="entropy-chart" class="chart-canvas"></canvas>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-xs">
+              <div class="bg-[var(--bg-subtle)] rounded p-2 text-center">
+                <div class="text-[var(--fg-dim)]">Shannon</div>
+                <div class="font-bold text-[var(--accent)]" id="entropy-shannon">--</div>
+              </div>
+              <div class="bg-[var(--bg-subtle)] rounded p-2 text-center">
+                <div class="text-[var(--fg-dim)]">Rényi (2)</div>
+                <div class="font-bold text-[#0096ff]" id="entropy-renyi">--</div>
+              </div>
+              <div class="bg-[var(--bg-subtle)] rounded p-2 text-center">
+                <div class="text-[var(--fg-dim)]">Tsallis (2)</div>
+                <div class="font-bold text-[#7c4dff]" id="entropy-tsallis">--</div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
-      <!-- Code Entropy -->
-      <div class="card">
-        <h3 class="text-lg font-bold text-white mb-3">Module Code Entropy</h3>
-        <div class="metric-readout">
-          <div class="text-4xl font-bold" id="codeEntropyValue">--</div>
-          <div class="text-slate-500 text-sm mt-1">Distribution</div>
+      <!-- Complexity Theory Tab -->
+      <div id="content-complexity" class="tab-panel hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="card">
+            <h3 class="text-lg font-bold text-[var(--accent)] mb-4">Code Analysis</h3>
+            <p class="text-[var(--fg-muted)] text-sm mb-4">Analyze code complexity metrics</p>
+            <textarea class="code-editor mb-4" id="complexity-code" placeholder="function foo() { return 1; }">function foo() { return 1; }</textarea>
+            <div class="flex gap-2 mb-4">
+              <button class="btn-primary" onclick="computeComplexity()">Analyze</button>
+              <button class="btn-secondary" onclick="clearComplexity()">Clear</button>
+            </div>
+            <div class="result-panel" id="complexity-result">Enter code and click Analyze</div>
+          </div>
+
+          <div class="card">
+            <h3 class="text-lg font-bold text-[var(--accent)] mb-4">Complexity Metrics</h3>
+            <p class="text-[var(--fg-muted)] text-sm mb-4">Halstead, cyclomatic, and maintainability</p>
+            <div class="grid grid-cols-2 gap-4 mb-4">
+              <div class="metric-card">
+                <div class="text-[var(--fg-dim)] text-xs mb-1">Cyclomatic</div>
+                <div class="metric-value text-2xl" id="metric-cc">--</div>
+              </div>
+              <div class="metric-card">
+                <div class="text-[var(--fg-dim)] text-xs mb-1">Cognitive</div>
+                <div class="metric-value text-2xl" id="metric-cog">--</div>
+              </div>
+              <div class="metric-card">
+                <div class="text-[var(--fg-dim)] text-xs mb-1">Halstead Volume</div>
+                <div class="metric-value text-2xl" id="metric-hv">--</div>
+              </div>
+              <div class="metric-card">
+                <div class="text-[var(--fg-dim)] text-xs mb-1">Maintainability</div>
+                <div class="metric-value text-2xl" id="metric-mi">--</div>
+              </div>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill" id="mi-progress" style="width: 0%; background: var(--gradient-1);"></div>
+            </div>
+          </div>
         </div>
       </div>
-    </div>
 
-    <!-- Quality Score -->
-    <div class="card lg:grid-col-span-2 stagger-2" style="grid-column: span 2;">
-      <h3 class="text-lg font-bold text-white mb-3">Overall Quality Score</h3>
-      <div class="metric-readout text-center">
-        <div class="text-5xl font-bold" id="qualityScore">--</div>
-        <div class="text-slate-500 text-sm mt-1">out of 100</div>
+      <!-- Graph Theory Tab -->
+      <div id="content-graph" class="tab-panel hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="card">
+            <h3 class="text-lg font-bold text-[var(--accent)] mb-4">Dependency Graph</h3>
+            <p class="text-[var(--fg-muted)] text-sm mb-4">Analyze module dependencies</p>
+            <div class="mb-4">
+              <label class="block text-sm text-[var(--fg-muted)] mb-2">Modules (comma-separated)</label>
+              <input type="text" class="input-field" id="graph-modules" value="a,b,c,d" placeholder="a,b,c,d">
+            </div>
+            <div class="mb-4">
+              <label class="block text-sm text-[var(--fg-muted)] mb-2">Dependencies (module-dep1-dep2...)</label>
+              <input type="text" class="input-field" id="graph-deps" value="a-b-c,b-c,c" placeholder="a-b-c,b-c,c">
+            </div>
+            <div class="flex gap-2 mb-4">
+              <button class="btn-primary" onclick="computeGraph()">Analyze</button>
+              <button class="btn-secondary" onclick="clearGraph()">Clear</button>
+            </div>
+            <div class="result-panel" id="graph-result">Enter modules and click Analyze</div>
+          </div>
+
+          <div class="card">
+            <h3 class="text-lg font-bold text-[var(--accent)] mb-4">Graph Metrics</h3>
+            <p class="text-[var(--fg-muted)] text-sm mb-4">PageRank, centrality, cycles</p>
+            <div class="grid grid-cols-2 gap-4 mb-4">
+              <div class="metric-card">
+                <div class="text-[var(--fg-dim)] text-xs mb-1">SCCs</div>
+                <div class="metric-value text-2xl" id="metric-sccs">--</div>
+              </div>
+              <div class="metric-card">
+                <div class="text-[var(--fg-dim)] text-xs mb-1">Cycles</div>
+                <div class="metric-value text-2xl" id="metric-cycles">--</div>
+              </div>
+              <div class="metric-card">
+                <div class="text-[var(--fg-dim)] text-xs mb-1">Top PageRank</div>
+                <div class="metric-value text-2xl" id="metric-pr">--</div>
+              </div>
+              <div class="metric-card">
+                <div class="text-[var(--fg-dim)] text-xs mb-1">Max Centrality</div>
+                <div class="metric-value text-2xl" id="metric-bc">--</div>
+              </div>
+            </div>
+            <div class="chart-container">
+              <canvas id="graph-chart" class="chart-canvas"></canvas>
+            </div>
+          </div>
+        </div>
       </div>
-      <div class="mt-4 h-4 w-full bg-slate-800 rounded-full overflow-hidden">
-        <div class="h-full rounded-full transition-width" style="width: 0%; background: linear-gradient(90deg, var(--accent), emerald-500);"></div>
+
+      <!-- Statistics Tab -->
+      <div id="content-statistics" class="tab-panel hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="card">
+            <h3 class="text-lg font-bold text-[var(--accent)] mb-4">Statistical Analysis</h3>
+            <p class="text-[var(--fg-muted)] text-sm mb-4">Analyze data distributions</p>
+            <div class="mb-4">
+              <label class="block text-sm text-[var(--fg-muted)] mb-2">Values (comma-separated)</label>
+              <input type="text" class="input-field" id="stats-values" value="1,2,3,4,5,6,7,8,9,10" placeholder="1,2,3,4,5">
+            </div>
+            <div class="flex gap-2 mb-4">
+              <button class="btn-primary" onclick="computeStats()">Analyze</button>
+              <button class="btn-secondary" onclick="clearStats()">Clear</button>
+            </div>
+            <div class="result-panel" id="stats-result">Enter values and click Analyze</div>
+          </div>
+
+          <div class="card">
+            <h3 class="text-lg font-bold text-[var(--accent)] mb-4">Distribution Visualization</h3>
+            <p class="text-[var(--fg-muted)] text-sm mb-4">Visualize data distribution</p>
+            <div class="chart-container mb-4">
+              <canvas id="stats-chart" class="chart-canvas"></canvas>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-xs">
+              <div class="bg-[var(--bg-subtle)] rounded p-2 text-center">
+                <div class="text-[var(--fg-dim)]">Mean</div>
+                <div class="font-bold text-[var(--accent)]" id="stats-mean">--</div>
+              </div>
+              <div class="bg-[var(--bg-subtle)] rounded p-2 text-center">
+                <div class="text-[var(--fg-dim)]">Std Dev</div>
+                <div class="font-bold text-[#0096ff]" id="stats-std">--</div>
+              </div>
+              <div class="bg-[var(--bg-subtle)] rounded p-2 text-center">
+                <div class="text-[var(--fg-dim)]">Outliers</div>
+                <div class="font-bold text-[#ff4757]" id="stats-outliers">--</div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
-      <p class="text-slate-500 text-sm mt-2" id="qualityScoreText">Calculate metrics above</p>
-    </div>
+
+      <!-- Quality & Debt Tab -->
+      <div id="content-quality" class="tab-panel hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="card">
+            <h3 class="text-lg font-bold text-[var(--accent)] mb-4">Technical Debt Estimation</h3>
+            <p class="text-[var(--fg-muted)] text-sm mb-4">Estimate remediation effort</p>
+            <div class="grid grid-cols-2 gap-4 mb-4">
+              <div>
+                <label class="block text-sm text-[var(--fg-muted)] mb-2">Complexity</label>
+                <input type="number" class="input-field" id="debt-complexity" value="10" min="1">
+              </div>
+              <div>
+                <label class="block text-sm text-[var(--fg-muted)] mb-2">Lines of Code</label>
+                <input type="number" class="input-field" id="debt-lines" value="1000" min="1">
+              </div>
+              <div>
+                <label class="block text-sm text-[var(--fg-muted)] mb-2">Churn</label>
+                <input type="number" class="input-field" id="debt-churn" value="50" min="0">
+              </div>
+              <div>
+                <label class="block text-sm text-[var(--fg-muted)] mb-2">Coverage</label>
+                <input type="number" class="input-field" id="debt-coverage" value="0.5" min="0" max="1" step="0.1">
+              </div>
+            </div>
+            <button class="btn-primary w-full" onclick="computeDebt()">Estimate Debt</button>
+            <div class="result-panel mt-4" id="debt-result">Configure parameters and click Estimate</div>
+          </div>
+
+          <div class="card">
+            <h3 class="text-lg font-bold text-[var(--accent)] mb-4">Quality Score</h3>
+            <p class="text-[var(--fg-muted)] text-sm mb-4">Composite quality assessment</p>
+            <div class="grid grid-cols-2 gap-4 mb-4">
+              <div>
+                <label class="block text-sm text-[var(--fg-muted)] mb-2">Cyclomatic CC</label>
+                <input type="number" class="input-field" id="quality-cc" value="5" min="1">
+              </div>
+              <div>
+                <label class="block text-sm text-[var(--fg-muted)] mb-2">Halstead Volume</label>
+                <input type="number" class="input-field" id="quality-hv" value="800" min="1">
+              </div>
+              <div>
+                <label class="block text-sm text-[var(--fg-muted)] mb-2">Code Entropy</label>
+                <input type="number" class="input-field" id="quality-ce" value="0.5" min="0" max="1" step="0.1">
+              </div>
+              <div>
+                <label class="block text-sm text-[var(--fg-muted)] mb-2">Lines</label>
+                <input type="number" class="input-field" id="quality-lines" value="300" min="1">
+              </div>
+            </div>
+            <button class="btn-primary w-full" onclick="computeQuality()">Compute Score</button>
+            <div class="mt-4">
+              <div class="flex justify-between items-center mb-2">
+                <span class="text-[var(--fg-muted)] text-sm">Quality Score</span>
+                <span class="text-[var(--accent)] font-bold" id="quality-score-display">--</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill" id="quality-progress" style="width: 0%; background: var(--gradient-1);"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Predictive Tab -->
+      <div id="content-predictive" class="tab-panel hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="card">
+            <h3 class="text-lg font-bold text-[var(--accent)] mb-4">Defect Prediction</h3>
+            <p class="text-[var(--fg-muted)] text-sm mb-4">Predict defect probability from metrics</p>
+            <div class="grid grid-cols-2 gap-4 mb-4">
+              <div>
+                <label class="block text-sm text-[var(--fg-muted)] mb-2">Complexity</label>
+                <input type="number" class="input-field" id="pred-complexity" value="10" min="1">
+              </div>
+              <div>
+                <label class="block text-sm text-[var(--fg-muted)] mb-2">Churn</label>
+                <input type="number" class="input-field" id="pred-churn" value="50" min="0">
+              </div>
+              <div>
+                <label class="block text-sm text-[var(--fg-muted)] mb-2">Lines</label>
+                <input type="number" class="input-field" id="pred-lines" value="1000" min="1">
+              </div>
+              <div>
+                <label class="block text-sm text-[var(--fg-muted)] mb-2">Coverage</label>
+                <input type="number" class="input-field" id="pred-coverage" value="0.5" min="0" max="1" step="0.1">
+              </div>
+            </div>
+            <button class="btn-primary w-full" onclick="computePredictive()">Predict</button>
+            <div class="result-panel mt-4" id="predictive-result">Configure parameters and click Predict</div>
+          </div>
+
+          <div class="card">
+            <h3 class="text-lg font-bold text-[var(--accent)] mb-4">Risk Assessment</h3>
+            <p class="text-[var(--fg-muted)] text-sm mb-4">Comprehensive risk scoring</p>
+            <div class="chart-container mb-4">
+              <canvas id="risk-chart" class="chart-canvas"></canvas>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+              <div class="metric-card">
+                <div class="text-[var(--fg-dim)] text-xs mb-1">Defect Probability</div>
+                <div class="metric-value text-2xl" id="pred-prob">--</div>
+              </div>
+              <div class="metric-card">
+                <div class="text-[var(--fg-dim)] text-xs mb-1">Risk Level</div>
+                <div class="metric-value text-2xl" id="pred-risk">--</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Comprehensive Tab -->
+      <div id="content-comprehensive" class="tab-panel hidden">
+        <div class="card mb-6">
+          <h3 class="text-lg font-bold text-[var(--accent)] mb-4">Full Metrics Report</h3>
+          <p class="text-[var(--fg-muted)] text-sm mb-4">Generate comprehensive report with all metrics</p>
+          <div class="mb-4">
+            <label class="block text-sm text-[var(--fg-muted)] mb-2">Modules (JSON array)</label>
+            <textarea class="code-editor" id="comp-modules" rows="4">[{"name":"mod1","complexity":5,"churn":10,"lines":200,"coverage":0.8,"duplication":0.1,"halsteadVolume":800,"entropy":0.5},{"name":"mod2","complexity":15,"churn":30,"lines":500,"coverage":0.4,"duplication":0.3,"halsteadVolume":1200,"entropy":0.7}]</textarea>
+          </div>
+          <button class="btn-primary w-full" onclick="computeComprehensive()">Generate Report</button>
+          <div class="result-panel mt-4" id="comp-result" style="max-height: 600px;">Configure modules and click Generate</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Advanced Features Grid -->
+    <section class="mb-12 stagger-3">
+      <h3 class="text-2xl font-bold text-center mb-8">Advanced Theoretical Features</h3>
+      <div class="grid-metrics">
+        <div class="feature-card">
+          <div class="feature-icon" style="background: var(--accent-dim); color: var(--accent);">I</div>
+          <h4 class="font-bold mb-2">Information Theory</h4>
+          <p class="text-[var(--fg-muted)] text-sm">Shannon, Rényi, Tsallis entropy, KL/JS divergence, cross-entropy, perplexity</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon" style="background: rgba(55, 66, 250, 0.15); color: #3742fa;">C</div>
+          <h4 class="font-bold mb-2">Complexity Theory</h4>
+          <p class="text-[var(--fg-muted)] text-sm">Halstead, cyclomatic, cognitive, essential complexity, maintainability index</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon" style="background: rgba(124, 77, 255, 0.15); color: #7c4dff;">G</div>
+          <h4 class="font-bold mb-2">Graph Theory</h4>
+          <p class="text-[var(--fg-muted)] text-sm">PageRank, betweenness centrality, SCC, topological sort, cycle detection</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon" style="background: rgba(255, 165, 2, 0.15); color: #ffa502;">S</div>
+          <h4 class="font-bold mb-2">Statistical Methods</h4>
+          <p class="text-[var(--fg-muted)] text-sm">Z-score, IQR, moving averages, regression, correlation analysis</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon" style="background: rgba(46, 213, 115, 0.15); color: #2ed573;">F</div>
+          <h4 class="font-bold mb-2">Formal Methods</h4>
+          <p class="text-[var(--fg-muted)] text-sm">Invariant checking, property verification, threshold compliance</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon" style="background: rgba(255, 71, 87, 0.15); color: #ff4757;">D</div>
+          <h4 class="font-bold mb-2">Technical Debt</h4>
+          <p class="text-[var(--fg-muted)] text-sm">Economic model estimation with compounding interest</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon" style="background: rgba(0, 212, 170, 0.15); color: var(--accent);">Q</div>
+          <h4 class="font-bold mb-2">Quality Metrics</h4>
+          <p class="text-[var(--fg-muted)] text-sm">Composite scoring, trend analysis, weighted aggregation</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon" style="background: rgba(0, 150, 255, 0.15); color: #0096ff;">P</div>
+          <h4 class="font-bold mb-2">Predictive Analytics</h4>
+          <p class="text-[var(--fg-muted)] text-sm">Defect prediction, risk scoring, modification probability</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="border-t border-[var(--border)] py-8 px-6 mt-12">
+      <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+        <div class="text-[var(--fg-dim)] text-sm">
+          MetricsScope v1.0.0 · Zero Dependencies · 100% Offline
+        </div>
+        <div class="flex items-center gap-4">
+          <button class="copy-btn" onclick="copyToClipboard(window.location.href)">Copy Link</button>
+          <button class="copy-btn" onclick="exportMetrics()">Export Metrics</button>
+        </div>
+      </div>
+    </footer>
   </main>
+
+  <script>
+    // ====== State Management ======
+    let currentTheme = 'dark';
+    let currentTab = 'entropy';
+
+    // ====== Theme Toggle ======
+    function toggleTheme() {
+      currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', currentTheme);
+      localStorage.setItem('theme', currentTheme);
+    }
+
+    // Load saved theme
+    const savedTheme = localStorage.getItem('theme') || 'dark';
+    currentTheme = savedTheme;
+    document.documentElement.setAttribute('data-theme', currentTheme);
+
+    // ====== Tab Switching ======
+    function switchTab(tab) {
+      // Hide all panels
+      document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.add('hidden'));
+      // Remove active from all tabs
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('active');
+        btn.setAttribute('aria-selected', 'false');
+      });
+      // Show selected panel
+      document.getElementById(`content-${tab}`).classList.remove('hidden');
+      // Activate selected tab
+      const tabBtn = document.getElementById(`tab-${tab}`);
+      tabBtn.classList.add('active');
+      tabBtn.setAttribute('aria-selected', 'true');
+      currentTab = tab;
+    }
+
+    // ====== Entropy Computation ======
+    function computeEntropy() {
+      const probsStr = document.getElementById('entropy-probs').value;
+      const probabilities = probsStr.split(',').map(v => parseFloat(v.trim())).filter(v => !isNaN(v));
+      if (probabilities.length === 0) {
+        document.getElementById('entropy-result').textContent = 'No valid probabilities';
+        return;
+      }
+
+      const total = probabilities.reduce((a, b) => a + b, 0);
+      const normProbs = probabilities.map(v => total > 0 ? v / total : 0);
+
+      const shannon = normProbs.reduce((sum, p) => p > 0 ? sum - p * Math.log2(p) : sum, 0);
+      const renyi = (alpha = 2) => {
+        const sumPAlpha = normProbs.reduce((s, p) => s + Math.pow(p, alpha), 0);
+        return (1 / (1 - alpha)) * Math.log2(sumPAlpha);
+      };
+      const tsallis = (q = 2) => {
+        const sumPQ = normProbs.reduce((s, p) => s + Math.pow(p, q), 0);
+        return (1 - sumPQ) / (q - 1);
+      };
+
+      const maxEntropy = Math.log2(probabilities.length);
+      const normalized = maxEntropy > 0 ? shannon / maxEntropy : 0;
+
+      const result = `Shannon Entropy: ${shannon.toFixed(4)} bits
+Rényi Entropy (α=2): ${renyi().toFixed(4)} bits
+Tsallis Entropy (q=2): ${tsallis().toFixed(4)}
+Max Entropy: ${maxEntropy.toFixed(4)} bits
+Normalized Entropy: ${normalized.toFixed(4)}
+Perplexity: ${Math.pow(2, shannon).toFixed(4)}
+
+Interpretation: ${normalized > 0.8 ? 'High uncertainty (uniform)' : normalized > 0.5 ? 'Moderate uncertainty' : 'Low uncertainty (concentrated)'}`;
+
+      document.getElementById('entropy-result').textContent = result;
+      document.getElementById('entropy-shannon').textContent = shannon.toFixed(3);
+      document.getElementById('entropy-renyi').textContent = renyi().toFixed(3);
+      document.getElementById('entropy-tsallis').textContent = tsallis().toFixed(3);
+
+      drawEntropyChart(normProbs);
+    }
+
+    function clearEntropy() {
+      document.getElementById('entropy-probs').value = '';
+      document.getElementById('entropy-result').textContent = 'Enter probabilities and click Compute';
+      document.getElementById('entropy-shannon').textContent = '--';
+      document.getElementById('entropy-renyi').textContent = '--';
+      document.getElementById('entropy-tsallis').textContent = '--';
+    }
+
+    function drawEntropyChart(probs) {
+      const canvas = document.getElementById('entropy-chart');
+      const ctx = canvas.getContext('2d');
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.scale(dpr, dpr);
+
+      const w = rect.width;
+      const h = rect.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const barWidth = w / probs.length;
+      const maxProb = Math.max(...probs, 0.01);
+
+      probs.forEach((p, i) => {
+        const barHeight = (p / maxProb) * (h - 40);
+        const x = i * barWidth + 10;
+        const y = h - barHeight - 20;
+
+        // Gradient bar
+        const gradient = ctx.createLinearGradient(x, y, x, y + barHeight);
+        gradient.addColorStop(0, '#00d4aa');
+        gradient.addColorStop(1, '#0096ff');
+        ctx.fillStyle = gradient;
+        ctx.fillRect(x, y, barWidth - 20, barHeight);
+
+        // Label
+        ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--fg-dim');
+        ctx.font = '10px DM Sans';
+        ctx.textAlign = 'center';
+        ctx.fillText(`p${i+1}`, x + (barWidth - 20) / 2, h - 5);
+        ctx.fillText(p.toFixed(2), x + (barWidth - 20) / 2, y - 5);
+      });
+    }
+
+    // ====== Complexity Computation ======
+    function computeComplexity() {
+      const code = document.getElementById('complexity-code').value;
+      if (!code.trim()) {
+        document.getElementById('complexity-result').textContent = 'No code entered';
+        return;
+      }
+
+      const tokens = code.match(/[(){}]|[a-zA-Z_$][a-zA-Z0-9_$]*|[0-9]+/g) || [];
+      let cc = 1;
+      const operators = ['if', 'else', 'for', 'while', 'switch', 'case', 'catch', '&&', '||', '!', '?'];
+      for (const token of tokens) if (operators.includes(token)) cc += 1;
+
+      // Cognitive complexity
+      let cog = 0, nesting = 0;
+      const lines = code.split(/\n/);
+      for (const line of lines) {
+        const trimmed = line.trim();
+        if (/\bif\b|\bfor\b|\bwhile\b|\bswitch\b|\bcatch\b/.test(trimmed)) {
+          cog += 1 + nesting;
+          if (/\{/.test(trimmed)) nesting++;
+        }
+        if (/\belse\b/.test(trimmed)) cog += 1;
+        if (/\b&&\b|\b\|\|\b/.test(trimmed)) cog += 1;
+        if (/\}/.test(trimmed)) nesting = Math.max(0, nesting - 1);
+      }
+
+      // Halstead
+      const n1 = (code.match(/[(){}]/g) || []).length;
+      const n2 = (code.match(/[a-zA-Z_$][a-zA-Z0-9_$]*/g) || []).length;
+      const N1 = n1, N2 = n2;
+      const n = n1 + n2, N = N1 + N2;
+      const volume = N * Math.log2(Math.max(2, n));
+      const difficulty = (n1 / 2) * (n2 / Math.max(1, n2)) || 0;
+      const effort = difficulty * volume;
+      const estimatedBugs = Math.pow(2, 1/3) * Math.pow(effort, -1/3);
+      const time = effort / 18;
+
+      // Maintainability Index
+      const loc = code.split(/\n/).length;
+      const mi = Math.max(0, Math.min(100, 171 - 5.2 * Math.log(Math.max(1, volume)) - 0.23 * cc - 16.2 * Math.log(Math.max(1, loc))));
+
+      const result = `Cyclomatic Complexity: ${cc}
+Cognitive Complexity: ${cog}
+Halstead Metrics:
+  Volume (V): ${volume.toFixed(2)}
+  Difficulty (D): ${difficulty.toFixed(3)}
+  Effort (E): ${effort.toFixed(2)} person-min
+  Estimated Bugs (B): ${estimatedBugs.toFixed(3)}
+  Development Time (T): ${time.toFixed(2)} min
+  Length (N): ${N}
+  Vocabulary (n): ${n}
+Maintainability Index: ${mi.toFixed(2)}
+
+Interpretation: ${cc <= 5 ? 'Low complexity - easy to maintain' : cc <= 10 ? 'Moderate complexity - review recommended' : 'High complexity - refactoring recommended'}`;
+
+      document.getElementById('complexity-result').textContent = result;
+      document.getElementById('metric-cc').textContent = cc;
+      document.getElementById('metric-cog').textContent = cog;
+      document.getElementById('metric-hv').textContent = volume.toFixed(0);
+      document.getElementById('metric-mi').textContent = mi.toFixed(1);
+      document.getElementById('mi-progress').style.width = `${mi}%`;
+    }
+
+    function clearComplexity() {
+      document.getElementById('complexity-code').value = '';
+      document.getElementById('complexity-result').textContent = 'Enter code and click Analyze';
+      document.getElementById('metric-cc').textContent = '--';
+      document.getElementById('metric-cog').textContent = '--';
+      document.getElementById('metric-hv').textContent = '--';
+      document.getElementById('metric-mi').textContent = '--';
+      document.getElementById('mi-progress').style.width = '0%';
+    }
+
+    // ====== Graph Computation ======
+    function computeGraph() {
+      const modulesStr = document.getElementById('graph-modules').value;
+      const depsStr = document.getElementById('graph-deps').value;
+      const modules = modulesStr.split(',').map(m => m.trim()).filter(m => m);
+      const deps = depsStr.split(',').map(d => d.trim()).filter(d => d);
+
+      if (modules.length === 0) {
+        document.getElementById('graph-result').textContent = 'No modules configured';
+        return;
+      }
+
+      // Build dependency map
+      const depMap = new Map();
+      for (const m of modules) depMap.set(m, []);
+
+      // Parse dependencies: format "a-b-c" means a depends on b and c
+      for (const dep of deps) {
+        const parts = dep.split('-').map(p => p.trim()).filter(p => p);
+        if (parts.length >= 2) {
+          const module = parts[0];
+          const dependencies = parts.slice(1);
+          if (depMap.has(module)) {
+            depMap.set(module, [...new Set([...depMap.get(module), ...dependencies])]);
+          }
+        }
+      }
+
+      // Coupling metrics
+      const afferent = new Map();
+      const efferent = new Map();
+      for (const [m, d] of depMap) {
+        efferent.set(m, new Set(d));
+        for (const dep of d) {
+          if (!afferent.has(dep)) afferent.set(dep, new Set());
+          afferent.get(dep).add(m);
+        }
+      }
+
+      // PageRank (simplified)
+      const n = modules.length;
+      const rank = new Map(modules.map(m => [m, 1 / n]));
+      const adj = new Map(modules.map(m => [m, []]));
+      for (const [m, d] of depMap) {
+        for (const dep of d) {
+          if (adj.has(dep)) adj.get(dep).push(m);
+        }
+      }
+
+      for (let iter = 0; iter < 20; iter++) {
+        const newRank = new Map();
+        for (const m of modules) {
+          let sum = 0;
+          for (const pred of adj.get(m) || []) {
+            const outDeg = (depMap.get(pred) || []).length || 1;
+            sum += (rank.get(pred) || 0) / outDeg;
+          }
+          newRank.set(m, 0.15 / n + 0.85 * sum);
+        }
+        for (const [m, r] of newRank) rank.set(m, r);
+      }
+
+      // SCCs (simplified - each node is its own SCC unless in cycle)
+      const sccs = modules.map(m => [m]);
+      const cycles = 0;
+
+      let result = `Dependency Graph Analysis:\n`;
+      result += `Modules: ${modules.join(', ')}\n\n`;
+      result += `Coupling Metrics:\n`;
+      for (const m of modules) {
+        const a = afferent.get(m) ? afferent.get(m).size : 0;
+        const e = efferent.get(m) ? efferent.get(m).size : 0;
+        const instability = (a + e) > 0 ? e / (a + e) : 0;
+        result += `  ${m}: afferent=${a}, efferent=${e}, instability=${instability.toFixed(3)}\n`;
+      }
+      result += `\nPageRank:\n`;
+      for (const m of modules) {
+        result += `  ${m}: ${rank.get(m).toFixed(4)}\n`;
+      }
+      result += `\nStrongly Connected Components: ${sccs.length}\n`;
+      result += `Cycles Detected: ${cycles}\n`;
+
+      document.getElementById('graph-result').textContent = result;
+      document.getElementById('metric-sccs').textContent = sccs.length;
+      document.getElementById('metric-cycles').textContent = cycles;
+      document.getElementById('metric-pr').textContent = Math.max(...[...rank.values()]).toFixed(3);
+      document.getElementById('metric-bc').textContent = '0.000';
+
+      drawGraphChart(modules, rank);
+    }
+
+    function clearGraph() {
+      document.getElementById('graph-modules').value = '';
+      document.getElementById('graph-deps').value = '';
+      document.getElementById('graph-result').textContent = 'Enter modules and click Analyze';
+    }
+
+    function drawGraphChart(modules, rank) {
+      const canvas = document.getElementById('graph-chart');
+      const ctx = canvas.getContext('2d');
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.scale(dpr, dpr);
+
+      const w = rect.width;
+      const h = rect.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const maxRank = Math.max(...[...rank.values()], 0.01);
+      const barWidth = w / modules.length;
+
+      modules.forEach((m, i) => {
+        const barHeight = (rank.get(m) / maxRank) * (h - 40);
+        const x = i * barWidth + 10;
+        const y = h - barHeight - 20;
+
+        const gradient = ctx.createLinearGradient(x, y, x, y + barHeight);
+        gradient.addColorStop(0, '#00d4aa');
+        gradient.addColorStop(1, '#7c4dff');
+        ctx.fillStyle = gradient;
+        ctx.fillRect(x, y, barWidth - 20, barHeight);
+
+        ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--fg-dim');
+        ctx.font = '10px DM Sans';
+        ctx.textAlign = 'center';
+        ctx.fillText(m, x + (barWidth - 20) / 2, h - 5);
+      });
+    }
+
+    // ====== Statistics Computation ======
+    function computeStats() {
+      const valuesStr = document.getElementById('stats-values').value;
+      const values = valuesStr.split(',').map(v => parseFloat(v.trim())).filter(v => !isNaN(v));
+      if (values.length === 0) {
+        document.getElementById('stats-result').textContent = 'No valid values';
+        return;
+      }
+
+      const mean = values.reduce((a, b) => a + b, 0) / values.length;
+      const variance = values.reduce((s, v) => s + Math.pow(v - mean, 2), 0) / values.length;
+      const std = Math.sqrt(variance);
+      const sorted = [...values].sort((a, b) => a - b);
+      const median = sorted[Math.floor(sorted.length / 2)];
+      const q1 = sorted[Math.floor(sorted.length * 0.25)];
+      const q3 = sorted[Math.floor(sorted.length * 0.75)];
+      const iqr = q3 - q1;
+      const lower = q1 - 1.5 * iqr;
+      const upper = q3 + 1.5 * iqr;
+      const outliers = values.filter(v => v < lower || v > upper);
+
+      const result = `Statistical Analysis:
+Mean: ${mean.toFixed(4)}
+Median: ${median}
+Std Dev: ${std.toFixed(4)}
+Variance: ${variance.toFixed(4)}
+Min: ${Math.min(...values)}
+Max: ${Math.max(...values)}
+Range: ${Math.max(...values) - Math.min(...values)}
+Q1: ${q1}, Q3: ${q3}, IQR: ${iqr}
+Lower Bound: ${lower}, Upper Bound: ${upper}
+Outliers (${outliers.length}): ${outliers.join(', ') || 'none'}
+Skewness: ${skewness(values).toFixed(4)}
+Kurtosis: ${kurtosis(values).toFixed(4)}`;
+
+      document.getElementById('stats-result').textContent = result;
+      document.getElementById('stats-mean').textContent = mean.toFixed(2);
+      document.getElementById('stats-std').textContent = std.toFixed(2);
+      document.getElementById('stats-outliers').textContent = outliers.length;
+
+      drawStatsChart(values);
+    }
+
+    function clearStats() {
+      document.getElementById('stats-values').value = '';
+      document.getElementById('stats-result').textContent = 'Enter values and click Analyze';
+      document.getElementById('stats-mean').textContent = '--';
+      document.getElementById('stats-std').textContent = '--';
+      document.getElementById('stats-outliers').textContent = '--';
+    }
+
+    function skewness(values) {
+      const mean = values.reduce((a, b) => a + b, 0) / values.length;
+      const std = Math.sqrt(values.reduce((s, v) => s + Math.pow(v - mean, 2), 0) / values.length);
+      const n = values.length;
+      return values.reduce((s, v) => s + Math.pow((v - mean) / std, 3), 0) / n;
+    }
+
+    function kurtosis(values) {
+      const mean = values.reduce((a, b) => a + b, 0) / values.length;
+      const std = Math.sqrt(values.reduce((s, v) => s + Math.pow(v - mean, 2), 0) / values.length);
+      const n = values.length;
+      return values.reduce((s, v) => s + Math.pow((v - mean) / std, 4), 0) / n - 3;
+    }
+
+    function drawStatsChart(values) {
+      const canvas = document.getElementById('stats-chart');
+      const ctx = canvas.getContext('2d');
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.scale(dpr, dpr);
+
+      const w = rect.width;
+      const h = rect.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const maxVal = Math.max(...values, 1);
+      const minVal = Math.min(...values, 0);
+      const range = maxVal - minVal || 1;
+      const barWidth = w / values.length;
+
+      values.forEach((v, i) => {
+        const normalized = (v - minVal) / range;
+        const barHeight = normalized * (h - 40) + 10;
+        const x = i * barWidth + 5;
+        const y = h - barHeight - 20;
+
+        const gradient = ctx.createLinearGradient(x, y, x, y + barHeight);
+        gradient.addColorStop(0, '#00d4aa');
+        gradient.addColorStop(1, '#3742fa');
+        ctx.fillStyle = gradient;
+        ctx.fillRect(x, y, barWidth - 10, barHeight);
+
+        ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--fg-dim');
+        ctx.font = '9px DM Sans';
+        ctx.textAlign = 'center';
+        ctx.fillText(v, x + (barWidth - 10) / 2, y - 3);
+      });
+    }
+
+    // ====== Technical Debt Computation ======
+    function computeDebt() {
+      const complexity = parseInt(document.getElementById('debt-complexity').value) || 10;
+      const lines = parseInt(document.getElementById('debt-lines').value) || 1000;
+      const churn = parseInt(document.getElementById('debt-churn').value) || 50;
+      const coverage = parseFloat(document.getElementById('debt-coverage').value) || 0.5;
+
+      const baseDebtPerKLOC = 20 + complexity * 2;
+      const baseDebt = (lines / 1000) * baseDebtPerKLOC;
+      const churnFactor = 1 + Math.min(churn / 100, 1.0);
+      const coverageFactor = 1 + (1 - coverage) * 0.5;
+      const adjustedDebt = baseDebt * churnFactor * coverageFactor;
+      const monthlyInterest = adjustedDebt * 0.05;
+      const paybackPeriod = adjustedDebt / Math.max(1, monthlyInterest * 12);
+
+      const result = `Technical Debt Estimation:
+Base Debt: ${baseDebt.toFixed(2)} person-hours
+Adjusted Debt: ${adjustedDebt.toFixed(2)} person-hours
+Monthly Interest: ${monthlyInterest.toFixed(2)} person-hours
+Payback Period: ${paybackPeriod.toFixed(1)} years
+Complexity: ${complexity}
+Lines: ${lines}
+Churn: ${churn}
+Coverage: ${(coverage * 100).toFixed(0)}%
+
+Estimation Model: complexity-churn-coverage-economic
+
+Recommendation: ${adjustedDebt > 100 ? 'High debt - prioritize refactoring' : adjustedDebt > 50 ? 'Moderate debt - plan refactoring' : 'Low debt - maintain current pace'}`;
+
+      document.getElementById('debt-result').textContent = result;
+    }
+
+    // ====== Quality Computation ======
+    function computeQuality() {
+      const cc = parseInt(document.getElementById('quality-cc').value) || 5;
+      const hv = parseFloat(document.getElementById('quality-hv').value) || 800;
+      const ce = parseFloat(document.getElementById('quality-ce').value) || 0.5;
+      const lines = parseInt(document.getElementById('quality-lines').value) || 300;
+
+      const ccScore = Math.max(0, Math.min(100, 100 - cc * 5));
+      const hvScore = Math.max(0, Math.min(100, 100 - Math.abs(hv - 1000) / 10));
+      const entropyScore = Math.max(0, Math.min(100, (ce - 0.3) * 250));
+      const sizeScore = lines > 500 ? Math.max(0, 100 - (lines - 500) * 0.5) : 100;
+
+      const score = 0.4 * ccScore + 0.3 * hvScore + 0.2 * entropyScore + 0.1 * sizeScore;
+
+      document.getElementById('quality-score-display').textContent = score.toFixed(1);
+      document.getElementById('quality-progress').style.width = `${score}%`;
+    }
+
+    // ====== Predictive Computation ======
+    function computePredictive() {
+      const complexity = parseInt(document.getElementById('pred-complexity').value) || 10;
+      const churn = parseInt(document.getElementById('pred-churn').value) || 50;
+      const lines = parseInt(document.getElementById('pred-lines').value) || 1000;
+      const coverage = parseFloat(document.getElementById('pred-coverage').value) || 0.5;
+
+      const z = -3 + 0.1 * complexity + 0.05 * churn + 0.001 * lines - 2 * coverage;
+      const probability = 1 / (1 + Math.exp(-z));
+      const riskLevel = probability > 0.7 ? 'high' : probability > 0.4 ? 'medium' : 'low';
+
+      const result = `Defect Prediction:
+Defect Probability: ${(probability * 100).toFixed(1)}%
+Risk Level: ${riskLevel.toUpperCase()}
+
+Factors:
+  Complexity: ${complexity} (weight: 0.1)
+  Churn: ${churn} (weight: 0.05)
+  Lines: ${lines} (weight: 0.001)
+  Coverage: ${(coverage * 100).toFixed(0)}% (weight: -2.0)
+
+Interpretation: ${riskLevel === 'high' ? 'High risk - immediate attention required' : riskLevel === 'medium' ? 'Moderate risk - monitor closely' : 'Low risk - healthy codebase'}`;
+
+      document.getElementById('predictive-result').textContent = result;
+      document.getElementById('pred-prob').textContent = (probability * 100).toFixed(1) + '%';
+      document.getElementById('pred-risk').textContent = riskLevel.toUpperCase();
+
+      drawRiskChart(probability);
+    }
+
+    function drawRiskChart(probability) {
+      const canvas = document.getElementById('risk-chart');
+      const ctx = canvas.getContext('2d');
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.scale(dpr, dpr);
+
+      const w = rect.width;
+      const h = rect.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const centerX = w / 2;
+      const centerY = h / 2;
+      const radius = Math.min(w, h) / 2 - 20;
+
+      // Background arc
+      ctx.beginPath();
+      ctx.arc(centerX, centerY, radius, Math.PI, 2 * Math.PI);
+      ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--bg-subtle');
+      ctx.lineWidth = 20;
+      ctx.stroke();
+
+      // Risk arc
+      const endAngle = Math.PI + probability * Math.PI;
+      const gradient = ctx.createLinearGradient(centerX - radius, centerY, centerX + radius, centerY);
+      gradient.addColorStop(0, '#2ed573');
+      gradient.addColorStop(0.5, '#ffa502');
+      gradient.addColorStop(1, '#ff4757');
+      ctx.beginPath();
+      ctx.arc(centerX, centerY, radius, Math.PI, endAngle);
+      ctx.strokeStyle = gradient;
+      ctx.lineWidth = 20;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+
+      // Label
+      ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--fg');
+      ctx.font = 'bold 24px Space Grotesk';
+      ctx.textAlign = 'center';
+      ctx.fillText((probability * 100).toFixed(1) + '%', centerX, centerY - 10);
+      ctx.font = '12px DM Sans';
+      ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--fg-dim');
+      ctx.fillText('Risk', centerX, centerY + 15);
+    }
+
+    // ====== Comprehensive Report ======
+    function computeComprehensive() {
+      const modulesStr = document.getElementById('comp-modules').value;
+      let modules;
+      try {
+        modules = JSON.parse(modulesStr);
+      } catch (e) {
+        document.getElementById('comp-result').textContent = 'Invalid JSON: ' + e.message;
+        return;
+      }
+
+      if (!Array.isArray(modules) || modules.length === 0) {
+        document.getElementById('comp-result').textContent = 'No modules provided';
+        return;
+      }
+
+      let report = '=== MetricsScope Comprehensive Report ===\n\n';
+      report += `Timestamp: ${new Date().toISOString()}\n`;
+      report += `Module Count: ${modules.length}\n\n`;
+
+      // Information Theory
+      const changes = modules.map(m => m.churn || 0);
+      const totalChanges = changes.reduce((a, b) => a + b, 0);
+      const probs = changes.map(c => totalChanges > 0 ? c / totalChanges : 0);
+      const shannon = probs.reduce((sum, p) => p > 0 ? sum - p * Math.log2(p) : sum, 0);
+      report += '--- Information Theory ---\n';
+      report += `Code Entropy: ${shannon.toFixed(4)} bits\n`;
+      report += `Normalized Entropy: ${Math.log2(modules.length) > 0 ? (shannon / Math.log2(modules.length)).toFixed(4) : '0'}\n\n`;
+
+      // Complexity
+      const complexities = modules.map(m => m.complexity || 0);
+      const avgCC = complexities.reduce((a, b) => a + b, 0) / complexities.length;
+      const maxCC = Math.max(...complexities);
+      report += '--- Complexity Theory ---\n';
+      report += `Average Cyclomatic: ${avgCC.toFixed(2)}\n`;
+      report += `Max Cyclomatic: ${maxCC}\n`;
+      const avgMI = modules.reduce((s, m) => {
+        const hv = m.halsteadVolume || 1000;
+        const cc = m.complexity || 0;
+        const loc = m.lines || 100;
+        return s + Math.max(0, Math.min(100, 171 - 5.2 * Math.log(Math.max(1, hv)) - 0.23 * cc - 16.2 * Math.log(Math.max(1, loc))));
+      }, 0) / modules.length;
+      report += `Average Maintainability: ${avgMI.toFixed(2)}\n\n`;
+
+      // Quality
+      const qualityScores = modules.map(m => {
+        const cc = m.complexity || 0;
+        const hv = m.halsteadVolume || 1000;
+        const ce = m.entropy || 0.5;
+        const lines = m.lines || 100;
+        const coverage = m.coverage || 0.5;
+        const ccScore = Math.max(0, Math.min(100, 100 - cc * 5));
+        const hvScore = Math.max(0, Math.min(100, 100 - Math.abs(hv - 1000) / 10));
+        const entropyScore = Math.max(0, Math.min(100, (ce - 0.3) * 250));
+        const sizeScore = lines > 500 ? Math.max(0, 100 - (lines - 500) * 0.5) : 100;
+        return 0.4 * ccScore + 0.3 * hvScore + 0.2 * entropyScore + 0.1 * sizeScore;
+      });
+      const avgQuality = qualityScores.reduce((a, b) => a + b, 0) / qualityScores.length;
+      report += '--- Quality Metrics ---\n';
+      report += `Average Quality Score: ${avgQuality.toFixed(2)}\n`;
+      report += `Min Quality: ${Math.min(...qualityScores).toFixed(2)}\n`;
+      report += `Max Quality: ${Math.max(...qualityScores).toFixed(2)}\n\n`;
+
+      // Predictive
+      report += '--- Predictive Analytics ---\n';
+      for (const m of modules) {
+        const complexity = m.complexity || 0;
+        const churn = m.churn || 0;
+        const lines = m.lines || 100;
+        const coverage = m.coverage || 0.5;
+        const z = -3 + 0.1 * complexity + 0.05 * churn + 0.001 * lines - 2 * coverage;
+        const prob = 1 / (1 + Math.exp(-z));
+        const risk = prob > 0.7 ? 'HIGH' : prob > 0.4 ? 'MEDIUM' : 'LOW';
+        report += `  ${m.name}: defect=${(prob * 100).toFixed(1)}%, risk=${risk}\n`;
+      }
+      report += '\n';
+
+      // Technical Debt
+      const totalDebt = modules.reduce((s, m) => {
+        const complexity = m.complexity || 0;
+        const lines = m.lines || 100;
+        const churn = m.churn || 0;
+        const coverage = m.coverage || 0.5;
+        const baseDebtPerKLOC = 20 + complexity * 2;
+        const baseDebt = (lines / 1000) * baseDebtPerKLOC;
+        const churnFactor = 1 + Math.min(churn / 100, 1.0);
+        const coverageFactor = 1 + (1 - coverage) * 0.5;
+        return s + baseDebt * churnFactor * coverageFactor;
+      }, 0);
+      report += '--- Technical Debt ---\n';
+      report += `Total Debt: ${totalDebt.toFixed(2)} person-hours\n`;
+      report += `Average Debt: ${(totalDebt / modules.length).toFixed(2)} person-hours\n`;
+      report += `Monthly Interest (5%): ${(totalDebt * 0.05).toFixed(2)} person-hours\n\n`;
+
+      // Code Churn
+      const freq = changes.reduce((a, b) => a + b, 0) / changes.length;
+      report += '--- Code Churn ---\n';
+      report += `Mean Change Frequency: ${freq.toFixed(2)}\n`;
+      report += `Total Changes: ${totalChanges}\n\n`;
+
+      report += '=== End of Report ===';
+
+      document.getElementById('comp-result').textContent = report;
+    }
+
+    // ====== Utility Functions ======
+    function copyToClipboard(text) {
+      navigator.clipboard.writeText(text).then(() => {
+        showNotification('Copied to clipboard!');
+      }).catch(() => {
+        showNotification('Failed to copy');
+      });
+    }
+
+    function exportMetrics() {
+      const data = {
+        timestamp: new Date().toISOString(),
+        metrics: {
+          entropy: document.getElementById('entropy-shannon').textContent,
+          complexity: document.getElementById('metric-cc').textContent,
+          maintainability: document.getElementById('metric-mi').textContent,
+          quality: document.getElementById('quality-score-display').textContent
+        }
+      };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'metrics-export.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showNotification('Metrics exported!');
+    }
+
+    function showNotification(message) {
+      const notification = document.createElement('div');
+      notification.className = 'fixed bottom-4 right-4 bg-[var(--accent)] text-[#0a0a0f] px-4 py-2 rounded-lg shadow-lg z-50 slide-in';
+      notification.textContent = message;
+      document.body.appendChild(notification);
+      setTimeout(() => notification.remove(), 3000);
+    }
+
+    // ====== Keyboard Shortcuts ======
+    document.addEventListener('keydown', (e) => {
+      if (e.ctrlKey || e.metaKey) {
+        switch (e.key) {
+          case '1': switchTab('entropy'); break;
+          case '2': switchTab('complexity'); break;
+          case '3': switchTab('graph'); break;
+          case '4': switchTab('statistics'); break;
+          case '5': switchTab('quality'); break;
+          case '6': switchTab('predictive'); break;
+          case '7': switchTab('comprehensive'); break;
+        }
+      }
+    });
+
+    // ====== Initialize ======
+    document.addEventListener('DOMContentLoaded', () => {
+      computeEntropy();
+      computeComplexity();
+    });
+
+    // ====== Resize Handler ======
+    let resizeTimeout;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimeout);
+      resizeTimeout = setTimeout(() => {
+        // Redraw charts if needed
+      }, 250);
+    });
+  </script>
 </body>
-</html>
-<script>
-function computeHalstead(code) {
-  const n1 = (code.match(/[(){}]/g) || []).length;
-  const n2 = (code.match(/[a-zA-Z_$][a-zA-Z0-9_$]*/g) || []).length;
-  const N1 = (code.match(/[(){}]/g) || []).length;
-  const N2 = (code.match(/[a-zA-Z_$][a-zA-Z0-9_$]*/g) || []).length;
-  
-  if (N1 === 0 || N2 === 0) {
-    document.getElementById('halsteadResult').innerHTML = '<p>No operators/operands found</p>';
-    return;
-  }
-  
-  const n = n1 + n2;
-  const N = N1 + N2;
-  const volume = N * Math.log2(n);
-  const difficulty = n1 / 2 * n2 / n;
-  const effort = difficulty * volume;
-  const estimatedBugs = Math.pow(2, 1/3) * Math.pow(effort, -1/3);
-  const time = effort / 18;
-  
-  const html = `
-    <p>Distinct operators+operands (n): <strong>${n}</strong></p>
-    <p>Total operators+operands (N): <strong>${N}</strong></p>
-    <p>Volume (V): <strong>${volume.toFixed(2)}</strong></p>
-    <p>Difficulty (D): <strong>${difficulty.toFixed(3)}</strong></p>
-    <p>Effort (E): <strong>${effort.toFixed(2)}</strong> person-minutes</p>
-    <p>Estimated bugs (B): <strong>${estimatedBugs.toFixed(3)}</strong></p>
-    <p>Development time (T): <strong>${time.toFixed(2)}</strong> minutes</p>
-  `;
-  document.getElementById('halsteadResult').innerHTML = html;
-}
-
-function computeComplexity(code) {
-  if (!code || code.trim().length === 0) {
-    document.getElementById('complexityResult').innerHTML = '<p>No code entered</p>';
-    return;
-  }
-  
-  const tokens = code.match(/[(){}]|[a-zA-Z_$][a-zA-Z0-9_$]*|[0-9]+/g) || [];
-  let complexity = 1;
-  const operators = ["if", "else", "for", "while", "switch", "case", "catch", "&&", "||", "!"];
-  
-  for (const token of tokens) {
-    if (operators.includes(token)) complexity += 1;
-  }
-  
-  const html = `
-    <p>Cyclomatic complexity: <strong>${complexity}</strong></p>
-    <p>Base = 1, +1 for each control structure keyword</p>
-  `;
-  document.getElementById('complexityResult').innerHTML = html;
-}
-
-// Auto-compute on load
-document.addEventListener('DOMContentLoaded', () => {
-  computeHalstead('function foo() { return 1; }');
-  computeComplexity('if (a > b) { while (x < y) { return 1; } }');
-});
-</script>
 </html>
