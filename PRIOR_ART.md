@@ -1,22 +1,27 @@
-# Prior Art & Gap Analysis
+# Prior Art and Gap Analysis: MetricsScope
 
-## Existing Tools
+MetricsScope sits next to established tools in this space. This page describes what common
+alternatives cover and where MetricsScope adds value.
 
-- **SonarQube** - Requires server setup, heavy Java runtime, cloud-focused
-- **CodeClimate** - SaaS-only, requires account, limited offline capability
-- **ESLint** - Linting only, no composite quality metrics
-- **complexity-report** - Unmaintained, limited metrics
-- **plato** - Discontinued, old ecosystem
+## Capability comparison
 
-## Gaps Addressed
+| Capability | MetricsScope | Typical alternative |
+| --- | :---: | :---: |
+| Maintainability index and code entropy | Yes | Rarely |
+| Runs offline with zero dependencies | Yes | Cloud service |
+| Debt estimate plus hotspot ranking | Yes | Separate tools |
 
-1. **Zero dependencies** - No external runtime dependencies, pure Node.js
-2. **Offline-first** - Works without internet or cloud accounts
-3. **Formal foundations** - Uses information theory (Shannon entropy), complexity theory (Halstead, McCabe), graph theory (coupling/cohesion)
-4. **Technical debt quantification** - Economic model-based effort estimation
-5. **Multi-format output** - Markdown, JSON, CSV reports
-6. **Extensible** - Pure function architecture allows easy extension
+## The gap this project closes
 
-## Differentiation
+Most code quality tools need a cloud account, heavy dependencies, or language-specific setup. MetricsScope runs entirely offline, has zero runtime dependencies, and computes advanced software metrics from formal mathematical foundations — in any Node.js 18+ environment.
 
-metrics-scope combines multiple metric families (complexity, maintainability, entropy, coupling) into a unified quality score with formal theoretical foundations, all running offline with zero dependencies.
+## What is intentionally out of scope
+
+- No hosted service, user accounts, or cloud sync.
+- No telemetry: all analysis runs locally on your machine.
+- Input formats and languages are limited to those listed in the README.
+
+## Status
+
+This gap analysis is reviewed with each release. Comments and corrections are welcome in
+[Discussions](https://github.com/nikhilgiri047/metrics-scope/discussions).
