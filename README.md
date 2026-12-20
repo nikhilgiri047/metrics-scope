@@ -1,8 +1,8 @@
 # metrics-scope
 
-> **66 software metrics. Zero dependencies. Runs offline. Built on information theory, graph theory, and formal methods.**
+> **Most code quality tools give you a number. metrics-scope gives you the math behind it.**
 
-Compute software metrics with real math — maintainability, technical debt, code entropy, complexity hotspots, and coupling analysis. metrics-scope is a zero-dependency Node.js workbench that computes advanced software metrics from formal mathematical foundations.
+66 software metrics computed from formal theory — information theory, graph theory, complexity theory, statistics, and formal methods. Zero dependencies. Runs offline. Every result is explainable.
 
 **Who it's for:** engineering leads tracking maintainability, developers finding complexity hotspots, and teams estimating technical debt before planning work.
 
@@ -16,6 +16,18 @@ Compute software metrics with real math — maintainability, technical debt, cod
 
 <p align="center">
   <img src="docs/screenshots/overview.png" alt="metrics-scope dashboard: entropy panel, complexity metrics, and quality scores" width="100%" />
+</p>
+
+### The 7 theory domains
+
+<p align="center">
+  <img src="https://img.shields.io/badge/information%20theory-15%2B%20metrics-00d4aa" alt="Information theory" />
+  <img src="https://img.shields.io/badge/complexity%20theory-8%2B%20metrics-0096ff" alt="Complexity theory" />
+  <img src="https://img.shields.io/badge/graph%20theory-8%2B%20metrics-7c3aed" alt="Graph theory" />
+  <img src="https://img.shields.io/badge/statistics-8%2B%20metrics-f59e0b" alt="Statistics" />
+  <img src="https://img.shields.io/badge/formal%20methods-4%2B%20metrics-ef4444" alt="Formal methods" />
+  <img src="https://img.shields.io/badge/technical%20debt-4%2B%20metrics-10b981" alt="Technical debt" />
+  <img src="https://img.shields.io/badge/predictive-3%2B%20metrics-ec4899" alt="Predictive" />
 </p>
 
 ### What you'll get
@@ -51,7 +63,12 @@ Run metrics-scope on your codebase and receive:
 
 ## Why metrics-scope?
 
-Most code quality tools need a cloud account, heavy dependencies, or language-specific setup. metrics-scope runs entirely offline, has zero runtime dependencies, and computes advanced software metrics from formal mathematical foundations — in any Node.js 18+ environment.
+Most code quality tools give you a score and stop. metrics-scope shows you the math.
+
+- **Not just counts** — 66 metrics from information theory, graph theory, complexity theory, statistics, and formal methods
+- **Not just a number** — every metric comes with its formula and explanation
+- **Not just cloud** — runs entirely offline, zero dependencies, zero accounts
+- **Not just static** — interactive dashboard with 7 theory tabs and real-time computation
 
 | | metrics-scope | Typical alternative |
 | --- | :---: | :---: |
@@ -59,6 +76,7 @@ Most code quality tools need a cloud account, heavy dependencies, or language-sp
 | Runs offline with zero dependencies | Yes | Cloud service |
 | Debt estimate plus hotspot ranking | Yes | Separate tools |
 | 66 metrics from formal theory | Yes | Basic counts |
+| Shows the math behind every score | Yes | Black box |
 
 ## Key features
 
@@ -124,6 +142,24 @@ Most code quality tools need a cloud account, heavy dependencies, or language-sp
 | Technical debt | 4+ | Debt estimation, debt compounding, hot spot detection |
 | Quality metrics | 4+ | Module quality score, composite quality, quality trend |
 | Predictive | 3+ | Defect prediction, risk score, modification probability |
+
+## See the math
+
+Every metric shows its formula and reasoning:
+
+```
+Shannon Entropy: H = -Σ p(x) · log₂(p(x))
+  → measures uncertainty in a probability distribution
+
+Maintainability Index: MI = 171 - 5.2·ln(V) - 0.23·G - 16.2·ln(LOC)
+  → Microsoft formula combining Halstead volume, cyclomatic complexity, and lines of code
+
+Technical Debt: TD = (complexity × 0.5 + churn × 0.3 + (1 - coverage) × 0.2) × hoursPerUnit
+  → estimates person-hours to fix based on complexity, churn, and test coverage
+
+PageRank: PR(u) = (1-d)/N + d·Σ PR(v)/L(v)
+  → ranks modules by importance in the dependency graph
+```
 
 ## How it works
 
